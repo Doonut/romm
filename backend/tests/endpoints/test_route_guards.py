@@ -36,6 +36,9 @@ PUBLIC_API_HANDLERS: frozenset[str] = frozenset(
         "endpoints.heartbeat.heartbeat",
         "endpoints.heartbeat.metadata_heartbeat",
         "endpoints.user.create_user_from_invite",
+        # The share link's token is the credential.
+        "endpoints.share.download_shared_rom",
+        "endpoints.share.head_shared_rom",
         # RetroArch's WebDAV verbs authenticate through _authorize in their module.
         "endpoints.sync.retroarch.retroarch_sync_copy",
         "endpoints.sync.retroarch.retroarch_sync_delete",
@@ -101,7 +104,7 @@ _ENTITY_PATH = re.compile(
     rf"^/api/({'|'.join(map(re.escape, _ROM_SEGMENTS + _PLATFORM_SEGMENTS))})"
     r"/\{(id|rom_id|file_id)\}"
 )
-_OTHER_PARAMS = {"note_id": "1", "file_name": "x", "path": "x"}
+_OTHER_PARAMS = {"note_id": "1", "share_link_id": "1", "file_name": "x", "path": "x"}
 # Answers that come before the entity lookup, so hidden and missing match vacuously.
 _NOT_REACHED = frozenset(
     {

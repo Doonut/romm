@@ -101,6 +101,8 @@ export type Events = {
   // (which only ever hold SimpleRom) can trigger it too.
   showQRCodeDialog: SimpleRom;
   showInstallOnDeviceDialog: SimpleRom;
+  /** `create` makes a link as the dialog opens, rather than only listing them. */
+  showShareLinkDialog: { rom: SimpleRom; create: boolean };
   selectSaveDialog: DetailedRom;
   selectStateDialog: DetailedRom;
   saveSelected: SaveSchema;

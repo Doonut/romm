@@ -286,6 +286,9 @@ export type { SessionTerminationSchema } from './models/SessionTerminationSchema
 export type { SetupExistingPlatform } from './models/SetupExistingPlatform';
 export type { SetupLibraryResponse } from './models/SetupLibraryResponse';
 export type { SetupPlatformsResponse } from './models/SetupPlatformsResponse';
+export type { ShareLinkCreatePayload } from './models/ShareLinkCreatePayload';
+export type { ShareLinkCreateSchema } from './models/ShareLinkCreateSchema';
+export type { ShareLinkSchema } from './models/ShareLinkSchema';
 export type { SiblingRomSchema } from './models/SiblingRomSchema';
 export type { SimilarityReasonSchema } from './models/SimilarityReasonSchema';
 export type { SimilarRomSchema } from './models/SimilarRomSchema';

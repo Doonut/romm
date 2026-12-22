@@ -140,10 +140,11 @@ const fileAndSize = (event: AuditEventSchema) =>
   joinDetails(text(event.data.file_name), size(event.data));
 
 const DESCRIBERS: Record<AuditAction, Describer> = {
-  "rom.download": simple(
-    "mdi-download",
-    "audit.action-rom-download",
-    fileAndSize,
+  "rom.download": simple("mdi-download", "audit.action-rom-download", (e) =>
+    joinDetails(
+      fileAndSize(e),
+      e.data.share_link_id ? t("audit.detail-share-link") : null,
+    ),
   ),
   "rom.bulk_download": (event, target) => {
     const n = count(event.data.count);
@@ -376,6 +377,14 @@ const DESCRIBERS: Record<AuditAction, Describer> = {
   "client_token.revoke": simple(
     "mdi-key-remove",
     "audit.action-client-token-revoke",
+  ),
+  "share_link.create": simple(
+    "mdi-link-variant-plus",
+    "audit.action-share-link-create",
+  ),
+  "share_link.revoke": simple(
+    "mdi-link-variant-off",
+    "audit.action-share-link-revoke",
   ),
   "device.approve": simple(
     "mdi-cellphone-link",

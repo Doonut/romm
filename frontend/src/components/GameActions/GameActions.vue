@@ -99,6 +99,13 @@ useGridNav(rootEl, {
       variant="surface"
     />
     <GameActionButton
+      v-if="actions.canShareLink.value"
+      :rom="rom"
+      action="share-link"
+      :size="btnSize"
+      variant="surface"
+    />
+    <GameActionButton
       v-if="actions.canShareQR.value"
       :rom="rom"
       action="qr"

@@ -273,6 +273,7 @@ def _replay(connection: sa.Connection, filename: str) -> None:
         ("0161_save_channels.py", "rom_files"),
         ("0164_player_count_unset.py", "roms"),
         ("0164_player_count_unset.py", "roms_facets"),
+        ("0165_share_links.py", "share_links"),
     ],
 )
 def test_a_revision_replayed_over_the_migrated_schema_is_a_no_op(

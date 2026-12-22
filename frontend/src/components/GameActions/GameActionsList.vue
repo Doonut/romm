@@ -83,6 +83,18 @@ function run(fn: () => void | Promise<void>) {
     icon="mdi-share-variant-outline"
     @click="run(actions.copyDownloadLink)"
   />
+  <template v-if="actions.canShareLink.value">
+    <RMenuItem
+      :label="t('rom.share-link')"
+      icon="mdi-link-variant-plus"
+      @click="run(actions.shareLink)"
+    />
+    <RMenuItem
+      :label="t('rom.share-link-manage')"
+      icon="mdi-link-variant"
+      @click="run(actions.manageShareLinks)"
+    />
+  </template>
   <RMenuItem
     v-if="actions.canInstallOnDevice.value"
     :label="t('rom.install-on-device')"

@@ -36,6 +36,10 @@
     {
       "name": "device",
       "definition": "A client a user registered (a handheld, a frontend app, RetroArch) that syncs saves and play sessions with RomM, identified by a fingerprint."
+    },
+    {
+      "name": "share link",
+      "definition": "A public link its creator makes to one rom: whoever holds its token downloads the rom without signing in, until it expires, is revoked or its creator loses access."
     }
   ]
 }

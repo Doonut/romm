@@ -240,6 +240,46 @@ describe("useGameActions.canInstallOnDevice", () => {
   });
 });
 
+describe("useGameActions: public share links", () => {
+  beforeEach(() => {
+    authScopes.push("roms.read", "roms.user.write");
+  });
+
+  it("offers them for a rom with files to a user who can create one", () => {
+    expect(useGameActions(() => romWithStatus()).canShareLink.value).toBe(true);
+  });
+
+  it("hides them for a rom without files", () => {
+    const rom = { ...romWithStatus(), has_file_on_disk: false };
+
+    expect(useGameActions(() => rom).canShareLink.value).toBe(false);
+  });
+
+  it.each(["roms.read", "roms.user.write"])(
+    "hides them from a caller without the %s scope",
+    (missing) => {
+      authScopes.splice(authScopes.indexOf(missing), 1);
+
+      expect(useGameActions(() => romWithStatus()).canShareLink.value).toBe(
+        false,
+      );
+    },
+  );
+
+  it("creates a link only when asked to share, not to manage", () => {
+    const rom = romWithStatus();
+    const actions = useGameActions(() => rom);
+
+    actions.shareLink();
+    actions.manageShareLinks();
+
+    expect(emitterEmit.mock.calls).toEqual([
+      ["showShareLinkDialog", { rom, create: true }],
+      ["showShareLinkDialog", { rom, create: false }],
+    ]);
+  });
+});
+
 describe("useGameActions.joinStream", () => {
   beforeEach(() => {
     streamContainer.value = { host: "http://stream" };

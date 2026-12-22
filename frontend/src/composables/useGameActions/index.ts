@@ -293,6 +293,27 @@ export function useGameActions(
     return Boolean(rom && rom.has_file_on_disk && isNintendoDSRom(rom));
   });
 
+  /** Mirrors the scopes `POST /roms/{id}/share-links` requires. */
+  const canShareLink = computed(
+    () =>
+      canDownload.value &&
+      auth.scopes.includes("roms.read") &&
+      auth.scopes.includes("roms.user.write"),
+  );
+
+  /** Creates a public download link and shows it. */
+  function shareLink() {
+    const rom = getRom();
+    if (!rom) return;
+    emitter?.emit("showShareLinkDialog", { rom, create: true });
+  }
+
+  function manageShareLinks() {
+    const rom = getRom();
+    if (!rom) return;
+    emitter?.emit("showShareLinkDialog", { rom, create: false });
+  }
+
   const canInstallOnDevice = computed(() => {
     const rom = getRom();
     const deviceInstall = heartbeat.value.DEVICE_INSTALL;
@@ -636,6 +657,7 @@ export function useGameActions(
     isFavorited,
     canManageCollections,
     canShareQR,
+    canShareLink,
     canInstallOnDevice,
     canOpenInFlashpoint,
     canDownload,
@@ -668,6 +690,8 @@ export function useGameActions(
     favorite,
     share,
     shareQR,
+    shareLink,
+    manageShareLinks,
     installOnDevice,
     openInFlashpoint,
     copyDownloadLink,
