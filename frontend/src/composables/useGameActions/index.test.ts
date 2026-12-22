@@ -65,12 +65,15 @@ const deviceInstall = {
   ENABLED: true,
   EXCLUDED_PLATFORM_SLUGS: ["win"] as string[],
 };
+const shareLinks = { ENABLED: true };
 
 vi.mock("@/stores/auth", () => ({
   default: () => ({ scopes: authScopes }),
 }));
 vi.mock("@/stores/heartbeat", () => ({
-  default: () => ({ value: { DEVICE_INSTALL: deviceInstall } }),
+  default: () => ({
+    value: { DEVICE_INSTALL: deviceInstall, SHARE_LINKS: shareLinks },
+  }),
 }));
 vi.mock("@/stores/roms", () => ({
   default: () => ({ update: vi.fn(), removeFromContinuePlaying: vi.fn() }),
@@ -198,6 +201,7 @@ beforeEach(() => {
   grantedActions.value = null;
   authScopes.splice(0, authScopes.length);
   deviceInstall.ENABLED = true;
+  shareLinks.ENABLED = true;
 });
 
 describe("useGameActions.canInstallOnDevice", () => {
@@ -332,6 +336,54 @@ describe("useGameActions: Open in Flashpoint", () => {
     await actions.openInFlashpoint();
     expect(confirmFn).toHaveBeenCalledTimes(1);
     expect(opened).toEqual([`flashpoint://${flashpointId}`]);
+  });
+});
+
+describe("useGameActions: public share links", () => {
+  beforeEach(() => {
+    authScopes.push("roms.read", "roms.user.write");
+  });
+
+  it("offers them for a rom with files to a user who can create one", () => {
+    expect(useGameActions(() => romWithStatus()).canShareLink.value).toBe(true);
+  });
+
+  it("hides them for a rom without files", () => {
+    const rom = { ...romWithStatus(), has_file_on_disk: false };
+
+    expect(useGameActions(() => rom).canShareLink.value).toBe(false);
+  });
+
+  it("hides them while the server has the feature off", () => {
+    shareLinks.ENABLED = false;
+
+    expect(useGameActions(() => romWithStatus()).canShareLink.value).toBe(
+      false,
+    );
+  });
+
+  it.each(["roms.read", "roms.user.write"])(
+    "hides them from a caller without the %s scope",
+    (missing) => {
+      authScopes.splice(authScopes.indexOf(missing), 1);
+
+      expect(useGameActions(() => romWithStatus()).canShareLink.value).toBe(
+        false,
+      );
+    },
+  );
+
+  it("creates a link only when asked to share, not to manage", () => {
+    const rom = romWithStatus();
+    const actions = useGameActions(() => rom);
+
+    actions.shareLink();
+    actions.manageShareLinks();
+
+    expect(emitterEmit.mock.calls).toEqual([
+      ["showShareLinkDialog", { rom, create: true }],
+      ["showShareLinkDialog", { rom, create: false }],
+    ]);
   });
 });
 

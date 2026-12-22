@@ -29,6 +29,26 @@ describe("describeAuditEvent", () => {
     expect(view.to).toEqual({ name: ROUTES.ROM, params: { rom: "12" } });
   });
 
+  it("says when a download came through a share link", () => {
+    const view = describeAuditEvent(
+      event("rom.download", {
+        data: { file_name: "Metroid.nes", share_link_id: 3 },
+      }),
+    );
+
+    expect(view.detail).toBe("Metroid.nes · Through a share link");
+  });
+
+  it("names the game a share link was made for", () => {
+    expect(describeAuditEvent(event("share_link.create"))).toMatchObject({
+      title: "Created a share link to Metroid",
+      to: { name: ROUTES.ROM, params: { rom: "12" } },
+    });
+    expect(describeAuditEvent(event("share_link.revoke")).title).toBe(
+      "Revoked a share link to Metroid",
+    );
+  });
+
   it("gives how long a game was played", () => {
     const short = describeAuditEvent(
       event("rom.play", { data: { duration_ms: 45 * 60 * 1000 } }),

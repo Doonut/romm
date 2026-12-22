@@ -96,6 +96,16 @@ class DeviceInstallDisabledException(Exception):
         return self.message
 
 
+class ShareLinksDisabledException(Exception):
+    def __init__(self) -> None:
+        self.message = "Share links are disabled on this server"
+        super().__init__(self.message)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=self.message)
+
+    def __repr__(self) -> str:
+        return self.message
+
+
 class SGDBInvalidAPIKeyException(Exception):
     def __init__(self) -> None:
         self.message = "Invalid SGDB API key"

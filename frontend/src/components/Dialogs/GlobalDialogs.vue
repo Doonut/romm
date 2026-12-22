@@ -14,6 +14,7 @@ import ManualUploadTargetDialog from "@/components/Dialogs/ManualUploadTargetDia
 import MatchRomDialog from "@/components/Dialogs/MatchRomDialog.vue";
 import RefreshMetadataDialog from "@/components/Dialogs/RefreshMetadataDialog.vue";
 import SearchCoverDialog from "@/components/Dialogs/SearchCoverDialog.vue";
+import ShareLinkDialog from "@/components/Dialogs/ShareLinkDialog.vue";
 import ShowQRCodeDialog from "@/components/Dialogs/ShowQRCodeDialog.vue";
 import NewVersionBanner from "@/components/Notifications/NewVersionBanner.vue";
 import NotificationHost from "@/components/Notifications/NotificationHost.vue";
@@ -41,6 +42,7 @@ defineOptions({ inheritAttrs: false });
   <ShowQRCodeDialog />
   <InstallOnDeviceDialog />
   <CopyDownloadLinkDialog />
+  <ShareLinkDialog />
   <ManageCollectionsDialog />
   <CreateSmartCollectionDialog />
   <AddPhysicalGameDialog />

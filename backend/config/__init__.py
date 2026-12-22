@@ -496,6 +496,9 @@ DEVICE_INSTALL_EXCLUDED_PLATFORM_SLUGS: Final[frozenset[str]] = frozenset(
     )
 )
 
+# SHARE LINKS
+SHARE_LINKS_ENABLED: Final[bool] = safe_str_to_bool(_get_env("SHARE_LINKS_ENABLED"))
+
 # EMULATION
 DISABLE_EMULATOR_JS: Final[bool] = safe_str_to_bool(_get_env("DISABLE_EMULATOR_JS"))
 DISABLE_RUFFLE_RS: Final[bool] = safe_str_to_bool(_get_env("DISABLE_RUFFLE_RS"))

@@ -11,6 +11,7 @@
 //   download    → direct download link click
 //   copy-link   → copy the API download URL to clipboard; falls back to
 //                 a dialog that shows the link when clipboard is denied
+//   share-link  → create a public download link and show it
 //   qr          → emit showQRCodeDialog (only meaningful for NDS today)
 //   favorite    → toggleFavorite; active state when `isFavorited`
 //   collection  → open ManageCollectionsDialog; hidden if no collections
@@ -70,6 +71,7 @@ export type GameAction =
   | "join"
   | "download"
   | "copy-link"
+  | "share-link"
   | "qr"
   | "flashpoint"
   | "steam"
@@ -212,6 +214,15 @@ const preset = computed<Preset>(() => {
       label: t("rom.copy-link"),
       activeIcon: null,
       onClick: () => void actions.copyDownloadLink(),
+      active: false,
+    };
+  }
+  if (props.action === "share-link") {
+    return {
+      icon: "mdi-link-variant-plus",
+      label: t("rom.share-link"),
+      activeIcon: null,
+      onClick: actions.shareLink,
       active: false,
     };
   }

@@ -74,6 +74,9 @@ const defaultHeartbeat: Heartbeat = {
     ENABLED: false,
     EXCLUDED_PLATFORM_SLUGS: [],
   },
+  SHARE_LINKS: {
+    ENABLED: false,
+  },
   CONVERTO: {
     ENABLED: false,
   },

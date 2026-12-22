@@ -14,6 +14,7 @@ from starlette.routing import BaseRoute
 from tests.auth_helpers import hide, user_headers
 
 from decorators.auth import oauth2_password_bearer
+from endpoints.roms import share_links
 from handler.database import db_user_handler
 from handler.database.base_handler import sync_session
 from models.permission import HiddenEntity, PermEntity
@@ -37,6 +38,9 @@ PUBLIC_API_HANDLERS: frozenset[str] = frozenset(
         "endpoints.heartbeat.heartbeat_live",
         "endpoints.heartbeat.metadata_heartbeat",
         "endpoints.user.create_user_from_invite",
+        # The share link's token is the credential.
+        "endpoints.share.download_shared_rom",
+        "endpoints.share.head_shared_rom",
         # Steam's return hop reads nothing; it only sends the browser on to a guarded route.
         "endpoints.user.steam_login_return",
         # RetroArch's WebDAV verbs authenticate through _authorize in their module.
@@ -104,7 +108,7 @@ _ENTITY_PATH = re.compile(
     rf"^/api/({'|'.join(map(re.escape, _ROM_SEGMENTS + _PLATFORM_SEGMENTS))})"
     r"/\{(id|rom_id|file_id)\}"
 )
-_OTHER_PARAMS = {"note_id": "1", "file_name": "x", "path": "x"}
+_OTHER_PARAMS = {"note_id": "1", "share_link_id": "1", "file_name": "x", "path": "x"}
 # Answers that come before the entity lookup, so hidden and missing match vacuously.
 _NOT_REACHED = frozenset(
     {
@@ -197,9 +201,11 @@ def _unhide_all(user_id: int) -> None:
 
 
 def test_every_entity_route_answers_a_hidden_id_like_a_missing_one(
-    client, editor_user, rom, rom_file, firmware
+    client, editor_user, rom, rom_file, firmware, mocker
 ):
     """A hidden rom, platform or firmware is indistinguishable from one that doesn't exist."""
+    # Share links are off by default, and that 404 would come before the rom lookup.
+    mocker.patch.object(share_links, "SHARE_LINKS_ENABLED", True)
     headers = user_headers(editor_user)
     rom_ids = dict.fromkeys(_ROM_SEGMENTS, rom.id)
     all_ids = {**rom_ids, "platforms": rom.platform_id, "firmware": firmware.id}

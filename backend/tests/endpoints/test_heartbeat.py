@@ -74,6 +74,7 @@ def test_heartbeat(client):
     assert isinstance(oidc["PROVIDER"], str)
     assert isinstance(oidc["RP_INITIATED_LOGOUT"], bool)
 
+    assert heartbeat["SHARE_LINKS"] == {"ENABLED": False}
     assert isinstance(heartbeat["CONVERTO"]["ENABLED"], bool)
     assert ".bps" in heartbeat["ROM_PATCHER"]["SUPPORTED_EXTENSIONS"]
 

@@ -220,6 +220,7 @@ from .media import router as media_router
 from .notes import router as notes_router
 from .patch import router as patch_router
 from .screenshot import router as screenshot_router
+from .share_links import router as share_links_router
 from .soundtrack import router as soundtrack_router
 from .upload import router as upload_router
 from .walkthrough import router as walkthrough_router
@@ -237,6 +238,7 @@ router.include_router(media_router)
 router.include_router(walkthrough_router)
 router.include_router(soundtrack_router)
 router.include_router(screenshot_router)
+router.include_router(share_links_router)
 router.include_router(notes_router)
 router.include_router(patch_router)
 
@@ -1720,6 +1722,15 @@ async def head_rom_content(
     if negotiated := await _negotiate_format(request, rom, files, formats, start=False):
         return negotiated
 
+    hidden_folder = safe_str_to_bool(request.query_params.get("hidden_folder", ""))
+    return await head_rom_files(rom, files, file_name, hidden_folder)
+
+
+async def head_rom_files(
+    rom: Rom, files: list[RomFile], file_name: str, hidden_folder: bool = False
+) -> Response:
+    """Return the headers `serve_rom_files` would send for the same files."""
+
     # Serve the file directly in development mode for emulatorjs
     if DEV_MODE:
         if len(files) == 1:
@@ -1728,7 +1739,7 @@ async def head_rom_content(
             if not await Path(rom_path).is_file():
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"File {file.file_name} not found on disk for ROM {id}",
+                    detail=f"File {file.file_name} not found on disk for ROM {rom.id}",
                 )
             return FileResponse(
                 path=rom_path,
@@ -1753,7 +1764,6 @@ async def head_rom_content(
             download_path=Path(f"/library/{files[0].full_path}"),
         )
 
-    hidden_folder = safe_str_to_bool(request.query_params.get("hidden_folder", ""))
     entries = [ZipFileEntry.from_rom_file(f, hidden_folder) for f in files]
     namespace = str(rom.id)
     cache_key = get_cache_key(namespace, entries, hidden_folder)
@@ -1867,6 +1877,18 @@ async def get_rom_content(
             else negotiated
         )
 
+    return served(await serve_rom_files(request, rom, files, file_name, hidden_folder))
+
+
+async def serve_rom_files(
+    request: Request,
+    rom: Rom,
+    files: list[RomFile],
+    file_name: str,
+    hidden_folder: bool = False,
+) -> Response:
+    """Serve a single file as it is, or several as a zip named after `file_name`."""
+
     m3u_content = (
         generate_m3u_content(files, hidden_folder)
         if needs_generated_playlist(files)
@@ -1881,18 +1903,16 @@ async def get_rom_content(
             if not await Path(rom_path).is_file():
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"File {file.file_name} not found on disk for ROM {id}",
+                    detail=f"File {file.file_name} not found on disk for ROM {rom.id}",
                 )
-            return served(
-                FileResponse(
-                    path=rom_path,
-                    filename=file.file_name,
-                    headers={
-                        "Content-Disposition": content_disposition(file.file_name),
-                        "Content-Type": "application/octet-stream",
-                        "Content-Length": str(file.file_size_bytes),
-                    },
-                )
+            return FileResponse(
+                path=rom_path,
+                filename=file.file_name,
+                headers={
+                    "Content-Disposition": content_disposition(file.file_name),
+                    "Content-Type": "application/octet-stream",
+                    "Content-Length": str(file.file_size_bytes),
+                },
             )
 
         async def build_zip_in_memory() -> bytes:
@@ -1942,22 +1962,18 @@ async def get_rom_content(
         zip_data = await build_zip_in_memory()
 
         # Streams the zip file to the client
-        return served(
-            Response(
-                content=zip_data,
-                media_type="application/zip",
-                headers={
-                    "Content-Disposition": content_disposition(f"{file_name}.zip"),
-                },
-            )
+        return Response(
+            content=zip_data,
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": content_disposition(f"{file_name}.zip"),
+            },
         )
 
     # Otherwise proxy through nginx
     if len(files) == 1:
-        return served(
-            FileRedirectResponse(
-                download_path=Path(f"/library/{files[0].full_path}"),
-            )
+        return FileRedirectResponse(
+            download_path=Path(f"/library/{files[0].full_path}"),
         )
 
     # Multi-file path: serve cached ZIP for Range requests (resumable),
@@ -1973,11 +1989,9 @@ async def get_rom_content(
             log_label=f"ROM {rom.id}",
         )
         if redirect_path:
-            return served(
-                FileRedirectResponse(
-                    download_path=redirect_path,
-                    filename=f"{file_name}.zip",
-                )
+            return FileRedirectResponse(
+                download_path=redirect_path,
+                filename=f"{file_name}.zip",
             )
 
     content_lines = [
@@ -2000,11 +2014,9 @@ async def get_rom_content(
         )
         content_lines.append(m3u_line)
 
-    return served(
-        ZipResponse(
-            content_lines=content_lines,
-            filename=f"{file_name}.zip",
-        )
+    return ZipResponse(
+        content_lines=content_lines,
+        filename=f"{file_name}.zip",
     )
 
 

@@ -73,6 +73,10 @@ class DeviceInstallDict(TypedDict):
     EXCLUDED_PLATFORM_SLUGS: list[str]
 
 
+class ShareLinksDict(TypedDict):
+    ENABLED: bool
+
+
 class ConvertoDict(TypedDict):
     # ROM_CONVERTO_ENABLED is set and the rom-converto binary answers.
     ENABLED: bool
@@ -107,6 +111,7 @@ class HeartbeatResponse(TypedDict):
     OIDC: OIDCDict
     NOTIFICATIONS: NotificationsDict
     DEVICE_INSTALL: DeviceInstallDict
+    SHARE_LINKS: ShareLinksDict
     CONVERTO: ConvertoDict
     SAVE_SYNC: SaveSyncDict
     ROM_PATCHER: RomPatcherDict

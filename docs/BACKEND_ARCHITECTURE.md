@@ -297,7 +297,7 @@ Every model inherits `BaseModel` (`models/base.py`), which adds `created_at` and
 
 - A **platform** owns its **roms** and its **firmware**.
 - A **rom** owns its files, aggregated metadata and notes, and relates to sibling roms.
-- A **user** owns saves, states and screenshots (each tied to a rom), per-rom user data, collections, devices, client tokens and play sessions.
+- A **user** owns saves, states and screenshots (each tied to a rom), per-rom user data, collections, devices, client tokens, share links (each tied to a rom) and play sessions.
 - A **channel** is one playthrough of one ROM file, keyed by its SHA-1 (or name and size when unhashed). A physical game has no file, so its channels key to its `fs_name` at size -1, which no file has, and routes name it by `rom_id` instead of `rom_file_id`. It points at its current **snapshot**, a fixed save plus a bank of states (`snapshot_states`); earlier snapshots form its history and stale pushes become branches. Devices record the snapshot they hold per channel (`device_channel_sync`), and pins keep a snapshot from pruning.
 - **Collections** come in three kinds: hand-picked (`collections_roms`), smart (saved filters) and virtual (a view over metadata).
 - **Permission groups** hold entity and action grants, hidden entities and age settings. A user adds their own grant overrides and hidden entities, and their age settings replace the group's when set.
@@ -309,7 +309,7 @@ Every schema change ships as an Alembic migration in `alembic/versions/`.
 ## 5. API Conventions
 
 - **Base URL** `/api`. The OpenAPI schema is the contract: the frontend generates its types from it (`npm run generate`).
-- **Registration.** Every authenticated route is registered through `@protected_route(router.<method>, path, [scopes])` in `decorators/auth.py`, which adds the bearer and Basic security dependencies and checks the scopes. A route that answers callers with no credential (login, token, password reset, invite, pairing, heartbeat, public config, the RetroArch WebDAV router) is registered with the bare router and checks its caller itself.
+- **Registration.** Every authenticated route is registered through `@protected_route(router.<method>, path, [scopes])` in `decorators/auth.py`, which adds the bearer and Basic security dependencies and checks the scopes. A route that answers callers with no credential (login, token, password reset, invite, pairing, heartbeat, public config, share link downloads, the RetroArch WebDAV router) is registered with the bare router and checks its caller itself.
 - **Trailing slashes.** `utils/router.APIRouter` registers each path with and without a trailing slash instead of redirecting.
 - **Pagination.** `PageParams` (`limit`, `offset`) through the `PAGE_QUERY` dependency, returning a `LimitOffsetPage` (`items`, `total`, `limit`, `offset`); both live in `endpoints/responses/base.py`. Routes with a smaller page cap subclass `PageParams` (`MusicPageParams`, `AuditPageParams`).
 - **Hidden reads as missing.** A rom, platform or firmware hidden from the caller answers exactly as a missing id would (see [Visibility](#visibility-is-access-control)).
@@ -362,11 +362,21 @@ Lifetimes are the defaults; each is configurable (see `env.template`).
 | Refresh Token    | JWT with JTI          | 7 days           | JTI in Redis            |
 | Session          | Cookie `romm_session` | 14 days          | Redis                   |
 | Client API Token | `rmm_` + 64 hex chars | Set per token    | SHA-256 hash in DB      |
+| Share Link       | 43 URL-safe chars     | Set per link     | SHA-256 hash in DB      |
 | CSRF Token       | Signed cookie         | Session lifetime | Cookie + header         |
 | Password Reset   | JWT with JTI          | 10 minutes       | JTI in Redis (one-time) |
 | Invite Link      | JWT with JTI          | 10 minutes       | JTI in Redis (one-time) |
 
 A reset link is emailed when SMTP is set up, the user has an address and `ROMM_BASE_URL` is shareable, at most once a minute per user; otherwise it goes to the log for an admin to pass on. It is built from `ROMM_BASE_URL`, never the request's `Host`.
+
+### Share Links
+
+With `SHARE_LINKS_ENABLED` on, a user can create a link that lets anyone download one rom from `/api/share/{token}` without signing in (`handler/share_links.py`). They make, list and revoke their links under `/api/roms/{id}/share-links`. The token is returned once, and only its hash is stored.
+
+- A link carries its creator's access, checked on every request. It stops working once it expires or is revoked, when the creator is disabled or loses `roms.read`, when the rom is hidden from them or has no file, or while the feature is off. Each case answers the same 404 as an unknown token.
+- It never widens a signed-in caller's access: a rom hidden from them stays a 404.
+- It is served by the same code as `/api/roms/{id}/content/{file_name}`, so a rom with several files arrives as a zip.
+- A download is recorded as an anonymous `rom.download` with the link's ID. Nginx leaves the token out of its access log.
 
 ### Roles, Scopes and Permission Groups
 

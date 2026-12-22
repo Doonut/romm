@@ -20,6 +20,7 @@ type Flags = {
   canJoinStream: boolean;
   canDownload: boolean;
   canInstallOnDevice: boolean;
+  canShareLink: boolean;
 };
 
 // Not flags: the Join and Stream items render these labels verbatim, so they
@@ -43,6 +44,7 @@ const flags: Flags = {
   canDelete: true,
   canJoinStream: false,
   canInstallOnDevice: false,
+  canShareLink: false,
 };
 
 vi.mock("@/composables/useGameActions", () => ({
@@ -230,6 +232,20 @@ describe("GameActionsList: opening in Steam", () => {
       canDownload: true,
       canOpenInSteam: false,
     });
+  });
+});
+
+describe("GameActionsList: public share links", () => {
+  it("offers creating and managing them together", () => {
+    const shown = labels(mountList({ canShareLink: true }));
+    expect(shown).toContain("rom.share-link");
+    expect(shown).toContain("rom.share-link-manage");
+  });
+
+  it("hides both otherwise", () => {
+    const shown = labels(mountList({ canShareLink: false }));
+    expect(shown).not.toContain("rom.share-link");
+    expect(shown).not.toContain("rom.share-link-manage");
   });
 });
 
