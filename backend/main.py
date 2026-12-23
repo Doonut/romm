@@ -213,6 +213,10 @@ app.include_router(device_router, prefix="/api")
 app.include_router(device_auth_router, prefix="/api")
 app.include_router(play_sessions_router, prefix="/api")
 app.include_router(platform_router, prefix="/api")
+# Imported last, so that RomM's own modules load in the order they always do.
+from share_links.endpoints import router as share_links_router  # noqa: E402
+
+app.include_router(share_links_router, prefix="/api")
 app.include_router(rom_router, prefix="/api")
 app.include_router(recommendations_router, prefix="/api")
 app.include_router(music_router, prefix="/api")

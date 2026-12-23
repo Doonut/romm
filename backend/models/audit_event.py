@@ -67,6 +67,8 @@ class AuditAction(enum.StrEnum):
     CLIENT_TOKEN_CREATE = "client_token.create"  # nosec B105
     CLIENT_TOKEN_REGENERATE = "client_token.regenerate"  # nosec B105
     CLIENT_TOKEN_REVOKE = "client_token.revoke"  # nosec B105
+    SHARE_LINK_CREATE = "share_link.create"
+    SHARE_LINK_REVOKE = "share_link.revoke"
     DEVICE_APPROVE = "device.approve"
 
 
@@ -116,6 +118,7 @@ _CATEGORY_PREFIXES: Final[dict[str, AuditCategory]] = {
     "permission_group": AuditCategory.SECURITY,
     "visibility": AuditCategory.SECURITY,
     "client_token": AuditCategory.SECURITY,
+    "share_link": AuditCategory.SECURITY,
     "device": AuditCategory.SECURITY,
 }
 

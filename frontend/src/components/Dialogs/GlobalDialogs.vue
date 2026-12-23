@@ -20,6 +20,7 @@ import UploadProgressToast from "@/components/Notifications/UploadProgressToast.
 import EmulatorJSCacheDialog from "@/components/Player/EmulatorJSCacheDialog.vue";
 import LoadSaveStateDialog from "@/components/Player/LoadSaveStateDialog.vue";
 import ConfirmDialog from "@/components/shared/ConfirmDialog.vue";
+import ShareLinkDialog from "@/share-links/ShareLinkDialog.vue";
 
 defineOptions({ inheritAttrs: false });
 </script>
@@ -39,6 +40,7 @@ defineOptions({ inheritAttrs: false });
   <ShowQRCodeDialog />
   <InstallOnDeviceDialog />
   <CopyDownloadLinkDialog />
+  <ShareLinkDialog />
   <ManageCollectionsDialog />
   <CreateSmartCollectionDialog />
   <AddPhysicalGameDialog />

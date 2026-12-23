@@ -8,6 +8,7 @@ import type {
 } from "@/__generated__";
 import i18n from "@/locales";
 import { ROUTES } from "@/plugins/routeNames";
+import { shareLinkDescribers } from "@/share-links/auditEvents";
 import { formatBytes, toBrowserLocale } from "@/utils";
 import { count, list, text } from "@/utils/eventData";
 import { joinNames } from "@/utils/lists";
@@ -377,6 +378,7 @@ const DESCRIBERS: Record<AuditAction, Describer> = {
     "mdi-key-remove",
     "audit.action-client-token-revoke",
   ),
+  ...shareLinkDescribers,
   "device.approve": simple(
     "mdi-cellphone-link",
     "audit.action-device-approve",

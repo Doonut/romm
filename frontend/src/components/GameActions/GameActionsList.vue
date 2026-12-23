@@ -3,6 +3,7 @@ import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGameActions } from "@/composables/useGameActions";
 import { RDivider, RMenuItem } from "@/lib";
+import ShareLinkMenuItems from "@/share-links/ShareLinkMenuItems.vue";
 import type { SimpleRom } from "@/stores/roms";
 
 defineOptions({ inheritAttrs: false });
@@ -83,6 +84,7 @@ function run(fn: () => void | Promise<void>) {
     icon="mdi-share-variant-outline"
     @click="run(actions.copyDownloadLink)"
   />
+  <ShareLinkMenuItems :rom="rom" @close="emit('close')" />
   <RMenuItem
     v-if="actions.canInstallOnDevice.value"
     :label="t('rom.install-on-device')"
